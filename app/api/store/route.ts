@@ -12,8 +12,16 @@ import path from "path";
 
 export const dynamic = "force-dynamic";
 
-const REDIS_URL = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
-const REDIS_TOKEN = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
+// หา env ของ Upstash ไม่ว่า Vercel จะเติม prefix อะไรไว้ข้างหน้า (เช่น STORAGE_KV_REST_API_URL)
+function envEndingWith(...suffixes: string[]): string | undefined {
+  for (const suffix of suffixes) {
+    const key = Object.keys(process.env).find((k) => k === suffix || k.endsWith(`_${suffix}`));
+    if (key && process.env[key]) return process.env[key];
+  }
+  return undefined;
+}
+const REDIS_URL = envEndingWith("KV_REST_API_URL", "UPSTASH_REDIS_REST_URL", "REDIS_REST_URL");
+const REDIS_TOKEN = envEndingWith("KV_REST_API_TOKEN", "UPSTASH_REDIS_REST_TOKEN", "REDIS_REST_TOKEN");
 const HASH = "p31-store"; // เก็บทุก key ใน Redis hash เดียว
 
 // ===== Redis (REST API ของ Upstash — ไม่ต้องลง package เพิ่ม) =====

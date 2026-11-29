@@ -44,6 +44,7 @@ function install() {
 // ดึงข้อมูลกลาง: key ที่ที่เก็บกลางมี → ใช้ค่ากลาง ; key ที่มีแค่เครื่องนี้ → ส่งขึ้นไป (ครั้งแรก)
 async function pull(first: boolean) {
   const res = await fetch("/api/store", { cache: "no-store" });
+  if (!res.ok) throw new Error("store unavailable"); // ที่เก็บกลางใช้ไม่ได้ → ใช้ข้อมูลในเครื่องต่อ
   const remote = (await res.json()) as Record<string, string>;
   for (const [k, v] of Object.entries(remote)) {
     if (shouldSync(k) && localStorage.getItem(k) !== v) rawSet(k, v);
